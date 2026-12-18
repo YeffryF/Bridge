@@ -1,0 +1,118 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172e4e;
+  background: #edf4fc;
+  --blue: #2f58c1;
+}
+
+body {
+  margin: 0;
+}
+
+.ready-screen {
+  box-sizing: border-box;
+  max-width: 28rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  background: #fff;
+}
+
+.wordmark {
+  margin: 0;
+  padding: 1.25rem 1rem;
+  font-size: 1.5rem;
+}
+
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #edf4fc;
+}
+
+.language-options button {
+  min-height: 3rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-options button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.language-options button:focus-visible {
+  outline: 2px solid #172e4e;
+  outline-offset: 2px;
+}
+
+.speaking-area {
+  display: grid;
+  justify-items: center;
+  padding: clamp(2rem, 12svh, 6rem) 1rem 2rem;
+  text-align: center;
+}
+
+.mic-button {
+  display: grid;
+  place-items: center;
+  width: clamp(8rem, 52vw, 11.5rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  opacity: 1;
+}
+
+.mic-icon {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 1.8rem;
+  height: 2.9rem;
+  margin-bottom: 1rem;
+  border: 3px solid currentColor;
+  border-radius: 1rem;
+}
+
+.mic-icon::before {
+  position: absolute;
+  inset: 1.25rem -0.65rem -0.65rem;
+  border: 3px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 1.5rem 1.5rem;
+  content: "";
+}
+
+.mic-icon::after {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  left: 50%;
+  width: 1.5rem;
+  height: 0.55rem;
+  transform: translateX(-50%);
+  background: linear-gradient(currentColor, currentColor) center top / 3px 100% no-repeat;
+  border-bottom: 3px solid currentColor;
+  content: "";
+}
+
+.speaking-prompt {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.spoken-language {
+  margin: 0;
+  color: var(--blue);
+  font-weight: 700;
+}
