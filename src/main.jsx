@@ -4,6 +4,7 @@ import './ready.css';
 
 function App() {
   const [spokenLanguage, setSpokenLanguage] = useState('en');
+  const [screen, setScreen] = useState('ready');
 
   return (
     <main className="ready-screen">
@@ -19,13 +20,34 @@ function App() {
       </div>
 
       <div className="speaking-area">
-        <button className="mic-button" type="button" aria-label="Micrófono" disabled>
-          <span className="mic-icon" aria-hidden="true" />
-        </button>
-        <p className="speaking-prompt">Toca para hablar</p>
-        <p className="spoken-language" aria-live="polite">
-          {spokenLanguage === 'en' ? 'En inglés' : 'En español'}
-        </p>
+        {screen === 'recording' ? (
+          <>
+            <button
+              className="mic-button"
+              type="button"
+              aria-label="Detener grabación"
+              onClick={() => setScreen('ready')}
+            >
+              <span aria-hidden="true">■</span>
+            </button>
+            <p className="speaking-prompt">Grabando…</p>
+          </>
+        ) : (
+          <>
+            <button
+              className="mic-button"
+              type="button"
+              aria-label="Empezar a grabar"
+              onClick={() => setScreen('recording')}
+            >
+              <span className="mic-icon" aria-hidden="true" />
+            </button>
+            <p className="speaking-prompt">Toca para hablar</p>
+            <p className="spoken-language" aria-live="polite">
+              {spokenLanguage === 'en' ? 'En inglés' : 'En español'}
+            </p>
+          </>
+        )}
       </div>
     </main>
   );
