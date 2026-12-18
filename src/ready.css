@@ -116,3 +116,29 @@ body {
   color: var(--blue);
   font-weight: 700;
 }
+
+
+.language-options button:disabled {
+  cursor: default;
+}
+
+.translation-result {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: var(--blue);
+  color: #fff;
+  text-align: left;
+}
+
+.translation-result h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.translation-result p {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 700;
+}
