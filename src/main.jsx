@@ -6,14 +6,15 @@ function App() {
   const [spokenLanguage, setSpokenLanguage] = useState('en');
   const [screen, setScreen] = useState('ready');
   const sampleTranslation = spokenLanguage === 'en'
-    ? { label: 'En español', text: '¿Dónde está la estación?' }
-    : { label: 'En inglés', text: 'It is two blocks away.' };
+    ? { language: 'es', label: 'En español', text: '¿Dónde está la estación?' }
+    : { language: 'en', label: 'En inglés', text: 'It is two blocks away.' };
 
   return (
     <main className="ready-screen">
       <h1 className="wordmark">Bridge</h1>
 
-      <div className="language-options" role="group" aria-label="Idioma para hablar">
+      <div className="language-options" role="group" aria-labelledby="spoken-language-label">
+        <p className="language-label" id="spoken-language-label">Idioma de quien habla</p>
         <button
           type="button"
           aria-pressed={spokenLanguage === 'en'}
@@ -36,14 +37,15 @@ function App() {
         {screen === 'recording' && (
           <>
             <button
-              className="mic-button"
+              className="mic-button stop-button"
               type="button"
               aria-label="Detener grabación"
               onClick={() => setScreen('result')}
             >
-              <span aria-hidden="true">■</span>
+              <span className="stop-icon" aria-hidden="true" />
             </button>
-            <p className="speaking-prompt">Grabando…</p>
+            <p className="speaking-prompt">Toca para detener</p>
+            <p className="recording-status" role="status">Grabando…</p>
           </>
         )}
 
@@ -67,7 +69,7 @@ function App() {
         {screen === 'result' && (
           <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
             <h2 id="result-language">{sampleTranslation.label}</h2>
-            <p>{sampleTranslation.text}</p>
+            <p lang={sampleTranslation.language}>{sampleTranslation.text}</p>
           </section>
         )}
       </div>

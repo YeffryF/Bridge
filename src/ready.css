@@ -1,8 +1,10 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #172e4e;
-  background: #edf4fc;
+  --ink: #172e4e;
   --blue: #2f58c1;
+  --pale-blue: #edf4fc;
+  color: var(--ink);
+  background: var(--pale-blue);
 }
 
 body {
@@ -27,16 +29,23 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  padding: 0.75rem;
-  background: #edf4fc;
+  padding: 0.75rem 1rem;
+  background: var(--pale-blue);
+}
+
+.language-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .language-options button {
   min-height: 3rem;
   padding: 0.5rem;
-  border: 0;
+  border: 1px solid #aac0dd;
   border-radius: 0.75rem;
-  background: transparent;
+  background: #fff;
   color: inherit;
   font: inherit;
   font-weight: 700;
@@ -44,12 +53,18 @@ body {
 }
 
 .language-options button[aria-pressed="true"] {
+  border-color: var(--blue);
   background: var(--blue);
   color: #fff;
 }
 
-.language-options button:focus-visible {
-  outline: 2px solid #172e4e;
+.language-options button:disabled {
+  cursor: default;
+}
+
+.language-options button:focus-visible,
+.mic-button:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -70,7 +85,17 @@ body {
   border-radius: 50%;
   background: var(--blue);
   color: #fff;
-  opacity: 1;
+  cursor: pointer;
+}
+
+.stop-button {
+  background: var(--ink);
+}
+
+.stop-icon {
+  width: 30%;
+  aspect-ratio: 1;
+  background: currentColor;
 }
 
 .mic-icon {
@@ -111,21 +136,17 @@ body {
   font-weight: 700;
 }
 
-.spoken-language {
+.spoken-language,
+.recording-status {
   margin: 0;
   color: var(--blue);
   font-weight: 700;
 }
 
-
-.language-options button:disabled {
-  cursor: default;
-}
-
 .translation-result {
   box-sizing: border-box;
-  width: 100%;
-  padding: 1.5rem;
+  width: min(100%, 24rem);
+  padding: clamp(1rem, 5vw, 1.5rem);
   border-radius: 1rem;
   background: var(--blue);
   color: #fff;
@@ -141,4 +162,5 @@ body {
   margin: 0;
   font-size: clamp(1.5rem, 6vw, 2rem);
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
