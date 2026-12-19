@@ -1,10 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './ready.css';
 
 function App() {
   const [spokenLanguage, setSpokenLanguage] = useState('en');
   const [screen, setScreen] = useState('ready');
+  const [failNextAttempt, setFailNextAttempt] = useState(() =>
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('simulateError') === '1'
+  );
+
+  useEffect(() => {
+    if (screen !== 'processing') return;
+
+    const timer = window.setTimeout(() => {
+      if (failNextAttempt) {
+        setFailNextAttempt(false);
+        setScreen('error');
+      } else {
+        setScreen('result');
+      }
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [screen, failNextAttempt]);
+
   const sampleTranslation = spokenLanguage === 'en'
     ? { language: 'es', label: 'En español', text: '¿Dónde está la estación?' }
     : { language: 'en', label: 'En inglés', text: 'It is two blocks away.' };
@@ -40,7 +60,7 @@ function App() {
               className="mic-button stop-button"
               type="button"
               aria-label="Detener grabación"
-              onClick={() => setScreen('result')}
+              onClick={() => setScreen('processing')}
             >
               <span className="stop-icon" aria-hidden="true" />
             </button>
@@ -63,6 +83,23 @@ function App() {
             <p className="spoken-language" aria-live="polite">
               {spokenLanguage === 'en' ? 'En inglés' : 'En español'}
             </p>
+          </>
+        )}
+
+        {screen === 'processing' && (
+          <p className="speaking-prompt" role="status">Traduciendo…</p>
+        )}
+
+        {screen === 'error' && (
+          <>
+            <p className="speaking-prompt" role="alert">No se pudo traducir.</p>
+            <button
+              type="button"
+              className="retry-button"
+              onClick={() => setScreen('processing')}
+            >
+              Intentar de nuevo
+            </button>
           </>
         )}
 
