@@ -67,10 +67,22 @@ function App() {
         )}
 
         {screen === 'result' && (
-          <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
-            <h2 id="result-language">{sampleTranslation.label}</h2>
-            <p lang={sampleTranslation.language}>{sampleTranslation.text}</p>
-          </section>
+          <>
+            <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
+              <h2 id="result-language">{sampleTranslation.label}</h2>
+              <p lang={sampleTranslation.language}>{sampleTranslation.text}</p>
+            </section>
+            <button
+              type="button"
+              className="reply-button"
+              onClick={() => {
+                setSpokenLanguage(sampleTranslation.language);
+                setScreen('ready');
+              }}
+            >
+              Responder
+            </button>
+          </>
         )}
       </div>
     </main>
