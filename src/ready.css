@@ -63,7 +63,8 @@ body {
 }
 
 .language-options button:focus-visible,
-.mic-button:focus-visible {
+.mic-button:focus-visible,
+.reply-button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -163,4 +164,18 @@ body {
   font-size: clamp(1.5rem, 6vw, 2rem);
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.reply-button {
+  width: min(100%, 24rem);
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
