@@ -1,31 +1,21 @@
 # Bridge
 
-## Run locally
+[Try Bridge](https://bridge-kgco.onrender.com/)
 
-Install the dependencies and start the development server from this folder.
+Bridge is a web app for spoken conversations in English and Spanish. Two people can take turns speaking into one phone, then read or listen to each translation.
 
-```sh
-npm ci
-npm run dev
-```
+## Use Bridge
 
-Open the local URL printed in the terminal. Run `npm run build` to verify the production build.
+1. Open Bridge in Safari on your iPhone and allow microphone access.
+2. Choose **Habla inglés** or **Habla español** for the person speaking. Tap the microphone to start recording, then tap again to stop.
+3. Read the translation or tap **Escuchar traducción** to hear it. Tap **Responder** to switch languages and start the next turn.
 
-## Run the backend locally
+## How it works
 
-From the repository root, use Python 3.12 to create a virtual environment and start the API.
+- **React and Vite** power the interface and guide each conversation turn. The browser handles microphone recording and reads the translation aloud.
+- **FastAPI and Groq** process the recording. Whisper transcribes the speech, then a language model translates the text.
+- **Render** hosts the web app and API at the same HTTPS address.
 
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r backend/requirements.txt
-.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-```
+## Built with AI assistance
 
-Open http://127.0.0.1:8000/health. The response should be HTTP 200 with `{"status":"ok"}`.
-
-### Try speech transcription
-
-Set `GROQ_API_KEY` in the backend process's environment before starting Uvicorn.
-In `/docs`, upload a short practice clip to `POST /api/translate-speech` with
-`en` or `es` as its source language. The response includes `transcription`
-in the language spoken. Bridge sends the clip to Groq for transcription.
+I built Bridge to learn how to plan, build, test, and deploy a full-stack app with AI assistance. I used Codex as a pair programmer to break the project into small tickets, work through the implementation, and troubleshoot during testing and deployment.
