@@ -14,10 +14,6 @@ function App() {
   const [audioClip, setAudioClip] = useState(null);
   const [spokenLanguage, setSpokenLanguage] = useState('en');
   const [screen, setScreen] = useState('ready');
-  const [failNextAttempt, setFailNextAttempt] = useState(() =>
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get('simulateError') === '1'
-  );
 
   useEffect(() => () => {
     const capture = recordingRef.current;
@@ -41,19 +37,36 @@ function App() {
   }, [screen, audioClip]);
 
   useEffect(() => {
-    if (screen !== 'processing') return;
+    if (screen !== 'processing' || !audioClip) return;
 
-    const timer = window.setTimeout(() => {
-      if (failNextAttempt) {
-        setFailNextAttempt(false);
-        setScreen('error');
-      } else {
-        setScreen('result');
+    const controller = new AbortController();
+
+    async function uploadRecording() {
+      const form = new FormData();
+      form.append('audio', audioClip, 'recording');
+      form.append('source_language', spokenLanguage);
+
+      try {
+        const response = await fetch('/api/translate-speech', {
+          method: 'POST',
+          body: form,
+          signal: controller.signal,
+        });
+
+        if (!response.ok) throw new Error('Upload failed');
+
+        const receipt = await response.json();
+        if (receipt.status !== 'received') throw new Error('Unexpected response');
+
+        if (!controller.signal.aborted) setScreen('result');
+      } catch {
+        if (!controller.signal.aborted) setScreen('error');
       }
-    }, 1000);
+    }
 
-    return () => window.clearTimeout(timer);
-  }, [screen, failNextAttempt]);
+    uploadRecording();
+    return () => controller.abort();
+  }, [screen, audioClip, spokenLanguage]);
 
   async function startRecording() {
     if (recordingRef.current) return;
@@ -198,12 +211,12 @@ function App() {
         )}
 
         {screen === 'processing' && (
-          <p className="speaking-prompt" role="status">Traduciendo…</p>
+          <p className="speaking-prompt" role="status">Enviando audio…</p>
         )}
 
         {screen === 'error' && (
           <>
-            <p className="speaking-prompt" role="alert">No se pudo traducir.</p>
+            <p className="speaking-prompt" role="alert">No se pudo enviar el audio.</p>
             <button
               type="button"
               className="retry-button"
@@ -216,8 +229,9 @@ function App() {
 
         {screen === 'result' && (
           <>
+            <p className="upload-receipt" role="status">Audio recibido</p>
             <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
-              <h2 id="result-language">{sampleTranslation.label}</h2>
+              <h2 id="result-language">Traducción de ejemplo · {sampleTranslation.label}</h2>
               <p lang={sampleTranslation.language}>{sampleTranslation.text}</p>
             </section>
             <div className="original-recording">
