@@ -12,6 +12,7 @@ function App() {
   const [startingRecording, setStartingRecording] = useState(false);
   const [recordingError, setRecordingError] = useState('');
   const [audioClip, setAudioClip] = useState(null);
+  const [translationResult, setTranslationResult] = useState(null);
   const [spokenLanguage, setSpokenLanguage] = useState('en');
   const [screen, setScreen] = useState('ready');
 
@@ -56,9 +57,21 @@ function App() {
         if (!response.ok) throw new Error('Upload failed');
 
         const receipt = await response.json();
-        if (receipt.status !== 'received') throw new Error('Unexpected response');
+        const { status, translation, target_language } = receipt;
 
-        if (!controller.signal.aborted) setScreen('result');
+        if (
+          status !== 'received' ||
+          typeof translation !== 'string' ||
+          !translation.trim() ||
+          !['en', 'es'].includes(target_language)
+        ) {
+          throw new Error('Unexpected translation response');
+        }
+
+        if (!controller.signal.aborted) {
+          setTranslationResult({ text: translation.trim(), language: target_language });
+          setScreen('result');
+        }
       } catch {
         if (!controller.signal.aborted) setScreen('error');
       }
@@ -145,10 +158,6 @@ function App() {
     if (recorder?.state === 'recording') recorder.stop();
   }
 
-  const sampleTranslation = spokenLanguage === 'en'
-    ? { language: 'es', label: 'En español', text: '¿Dónde está la estación?' }
-    : { language: 'en', label: 'En inglés', text: 'It is two blocks away.' };
-
   return (
     <main className="ready-screen">
       <h1 className="wordmark">Bridge</h1>
@@ -227,12 +236,14 @@ function App() {
           </>
         )}
 
-        {screen === 'result' && (
+        {screen === 'result' && translationResult && (
           <>
             <p className="upload-receipt" role="status">Audio recibido</p>
             <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
-              <h2 id="result-language">Traducción de ejemplo · {sampleTranslation.label}</h2>
-              <p lang={sampleTranslation.language}>{sampleTranslation.text}</p>
+              <h2 id="result-language">
+                {translationResult.language === 'es' ? 'En español' : 'En inglés'}
+              </h2>
+              <p lang={translationResult.language}>{translationResult.text}</p>
             </section>
             <div className="original-recording">
               <p id="original-recording-label">Grabación original</p>
@@ -243,7 +254,8 @@ function App() {
               className="reply-button"
               onClick={() => {
                 setAudioClip(null);
-                setSpokenLanguage(sampleTranslation.language);
+                setSpokenLanguage(translationResult.language);
+                setTranslationResult(null);
                 setScreen('ready');
               }}
             >
