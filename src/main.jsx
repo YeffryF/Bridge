@@ -6,6 +6,23 @@ function releaseMicrophone(stream) {
   stream?.getTracks().forEach(track => track.stop());
 }
 
+function speakTranslation({ text, language }) {
+  const synthesis = window.speechSynthesis;
+  const matchingVoices = synthesis.getVoices().filter(
+    voice => voice.lang.toLowerCase().split('-')[0] === language
+  );
+  const voice = language === 'es'
+    ? matchingVoices.find(voice => voice.name === 'Paulina') ?? matchingVoices[0]
+    : matchingVoices[0];
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = voice?.lang ?? language;
+  if (voice) utterance.voice = voice;
+
+  synthesis.cancel();
+  synthesis.speak(utterance);
+}
+
 function App() {
   const recordingRef = useRef(null);
   const playbackRef = useRef(null);
@@ -80,6 +97,17 @@ function App() {
     uploadRecording();
     return () => controller.abort();
   }, [screen, audioClip, spokenLanguage]);
+
+  const canPlayTranslation = 'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance === 'function';
+
+  useEffect(() => {
+    if (!canPlayTranslation || !translationResult) return;
+
+    speakTranslation(translationResult);
+
+    return () => window.speechSynthesis.cancel();
+  }, [canPlayTranslation, translationResult]);
 
   async function startRecording() {
     if (recordingRef.current) return;
@@ -156,15 +184,6 @@ function App() {
   function stopRecording() {
     const recorder = recordingRef.current?.recorder;
     if (recorder?.state === 'recording') recorder.stop();
-  }
-
-  const canPlayTranslation = 'speechSynthesis' in window &&
-    typeof window.SpeechSynthesisUtterance === 'function';
-
-  function playTranslation() {
-    const utterance = new SpeechSynthesisUtterance(translationResult.text);
-    utterance.lang = translationResult.language;
-    window.speechSynthesis.speak(utterance);
   }
 
   return (
@@ -255,7 +274,11 @@ function App() {
               <p lang={translationResult.language}>{translationResult.text}</p>
             </section>
             {canPlayTranslation && (
-              <button type="button" className="listen-button" onClick={playTranslation}>
+              <button
+                type="button"
+                className="listen-button"
+                onClick={() => speakTranslation(translationResult)}
+              >
                 Escuchar traducción
               </button>
             )}
