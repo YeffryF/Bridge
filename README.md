@@ -22,3 +22,10 @@ python3.12 -m venv .venv
 ```
 
 Open http://127.0.0.1:8000/health. The response should be HTTP 200 with `{"status":"ok"}`.
+
+### Try speech transcription
+
+Set `GROQ_API_KEY` in the backend process's environment before starting Uvicorn.
+In `/docs`, upload a short practice clip to `POST /api/translate-speech` with
+`en` or `es` as its source language. The response includes `transcription`
+in the language spoken. Bridge sends the clip to Groq for transcription.
