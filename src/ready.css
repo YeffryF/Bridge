@@ -65,6 +65,7 @@ body {
 .language-options button:focus-visible,
 .mic-button:focus-visible,
 .reply-button:focus-visible,
+.listen-button:focus-visible,
 .retry-button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -168,6 +169,7 @@ body {
 }
 
 .reply-button,
+.listen-button,
 .retry-button {
   width: min(100%, 24rem);
   min-height: 3rem;
@@ -212,4 +214,12 @@ body {
   margin: 0 0 0.75rem;
   color: var(--blue);
   font-weight: 700;
+}
+
+.result-area {
+  padding-top: 1.5rem;
+}
+
+.listen-button {
+  background: var(--blue);
 }

@@ -158,6 +158,15 @@ function App() {
     if (recorder?.state === 'recording') recorder.stop();
   }
 
+  const canPlayTranslation = 'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance === 'function';
+
+  function playTranslation() {
+    const utterance = new SpeechSynthesisUtterance(translationResult.text);
+    utterance.lang = translationResult.language;
+    window.speechSynthesis.speak(utterance);
+  }
+
   return (
     <main className="ready-screen">
       <h1 className="wordmark">Bridge</h1>
@@ -182,7 +191,7 @@ function App() {
         </button>
       </div>
 
-      <div className="speaking-area">
+      <div className={screen === 'result' ? 'speaking-area result-area' : 'speaking-area'}>
         {screen === 'recording' && (
           <>
             <button
@@ -245,6 +254,11 @@ function App() {
               </h2>
               <p lang={translationResult.language}>{translationResult.text}</p>
             </section>
+            {canPlayTranslation && (
+              <button type="button" className="listen-button" onClick={playTranslation}>
+                Escuchar traducción
+              </button>
+            )}
             <div className="original-recording">
               <p id="original-recording-label">Grabación original</p>
               <audio ref={playbackRef} controls aria-labelledby="original-recording-label" />
