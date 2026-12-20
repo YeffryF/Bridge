@@ -4,6 +4,8 @@ from pathlib import PurePath
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from groq import APIError, AsyncGroq
 
+from .translation import translate_text
+
 app = FastAPI(title="Bridge API")
 
 MAX_AUDIO_BYTES = 25_000_000
@@ -68,8 +70,16 @@ async def upload_audio(
     if not transcription:
         raise HTTPException(422, "No speech was transcribed. Try recording again.")
 
+    target_language = "es" if source_language == "en" else "en"
+    try:
+        translation = await translate_text(transcription, target_language)
+    except (APIError, ValueError) as error:
+        raise HTTPException(502, "Translation failed. Try again.") from error
+
     return {
         "status": "received",
         "source_language": source_language,
         "transcription": transcription,
+        "translation": translation,
+        "target_language": target_language,
     }
