@@ -4,6 +4,10 @@
 
 Bridge is a web app for spoken conversations in English and Spanish. Two people can take turns speaking into one phone, then read or listen to each translation.
 
+## Why I built Bridge
+
+I built Bridge for a family member who speaks Spanish and sometimes needs to speak with people who only speak English. I wanted both people to be able to take turns on one phone and hear what the other person said in their own language.
+
 ## Use Bridge
 
 1. Open Bridge in Safari on your iPhone and allow microphone access.
@@ -19,3 +23,9 @@ Bridge is a web app for spoken conversations in English and Spanish. Two people 
 ## Built with AI assistance
 
 I built Bridge to learn how to plan, build, test, and deploy a full-stack app with AI assistance. I used Codex as a pair programmer to break the project into small tickets, work through the implementation, and troubleshoot during testing and deployment.
+
+### What I learned
+
+1. **Keep tickets small.** Breaking recording, translation, and playback into separate tasks made each change easier to understand and test.
+2. **Review the approach before applying the code.** Asking Codex to show and explain its changes helped me understand the code and make my own decisions.
+3. **Test on the device and browser people will use.** Automated checks verified the playback language. Listening in different browsers helped me catch pronunciation problems the tests missed.
