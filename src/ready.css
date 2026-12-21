@@ -1,10 +1,22 @@
 :root {
   font-family: system-ui, sans-serif;
-  --ink: #172e4e;
+  --page: #eef2f8;
+  --surface: #fffefa;
+  --ink: #182642;
+  --muted: #4f617b;
   --blue: #2f58c1;
-  --pale-blue: #edf4fc;
+  --blue-light: #eaf0ff;
+  --line: #d5dfeb;
+  --control-line: #90a5c4;
+  --stop: #a82e42;
   color: var(--ink);
-  background: var(--pale-blue);
+  background: var(--page);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -12,109 +24,154 @@ body {
 }
 
 .ready-screen {
-  box-sizing: border-box;
-  max-width: 28rem;
+  max-width: 30rem;
   min-height: 100svh;
   margin: 0 auto;
-  background: #fff;
+  padding: clamp(1rem, 4.6vw, 1.75rem);
+  background: var(--surface);
 }
 
 .wordmark {
-  margin: 0;
-  padding: 1.25rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.5rem;
   font-size: 1.5rem;
+  letter-spacing: -0.035em;
 }
 
-.language-options {
+.brand-mark {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--pale-blue);
-}
-
-.language-label {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.language-options button {
-  min-height: 3rem;
-  padding: 0.5rem;
-  border: 1px solid #aac0dd;
-  border-radius: 0.75rem;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.language-options button[aria-pressed="true"] {
-  border-color: var(--blue);
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  border-radius: 0.6rem;
   background: var(--blue);
   color: #fff;
 }
 
-.language-options button:disabled {
+.brand-mark::before {
+  width: 1rem;
+  height: 0.69rem;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: 0.55rem 0.55rem 0 0;
+  content: "";
+}
+
+.language-label {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.language-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: #f5f7fb;
+}
+
+.language-choices button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.language-choices button[aria-pressed="true"] {
+  border-color: var(--control-line);
+  background: #fff;
+  color: var(--blue);
+}
+
+.language-choices button:disabled {
   cursor: default;
 }
 
-.language-options button:focus-visible,
-.mic-button:focus-visible,
-.reply-button:focus-visible,
-.listen-button:focus-visible,
-.retry-button:focus-visible {
-  outline: 2px solid var(--ink);
+:is(button, summary, audio):focus-visible {
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
 .speaking-area {
+  margin-top: 1rem;
+}
+
+.capture-panel {
   display: grid;
   justify-items: center;
-  padding: clamp(2rem, 12svh, 6rem) 1rem 2rem;
+  padding: clamp(2rem, 7svh, 3.5rem) 1rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: #f5f8fe;
   text-align: center;
 }
 
-.mic-button {
+.mic-button,
+.processing-indicator {
   display: grid;
   place-items: center;
-  width: clamp(8rem, 52vw, 11.5rem);
+  width: clamp(7.25rem, 32vw, 9rem);
   aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.mic-button {
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: var(--blue);
   color: #fff;
+  box-shadow: 0 0 0 0.5rem var(--blue-light);
   cursor: pointer;
 }
 
+.mic-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 .stop-button {
-  background: var(--ink);
+  background: var(--stop);
+  box-shadow: 0 0 0 0.5rem #f7e9ed;
 }
 
 .stop-icon {
-  width: 30%;
+  width: 27%;
   aspect-ratio: 1;
+  border-radius: 0.25rem;
   background: currentColor;
 }
 
 .mic-icon {
   position: relative;
   display: block;
-  box-sizing: border-box;
-  width: 1.8rem;
-  height: 2.9rem;
-  margin-bottom: 1rem;
+  width: 1.65rem;
+  height: 2.55rem;
+  margin-bottom: 0.9rem;
   border: 3px solid currentColor;
   border-radius: 1rem;
 }
 
 .mic-icon::before {
   position: absolute;
-  inset: 1.25rem -0.65rem -0.65rem;
+  inset: 1.12rem -0.6rem -0.6rem;
   border: 3px solid currentColor;
   border-top: 0;
   border-radius: 0 0 1.5rem 1.5rem;
@@ -123,9 +180,9 @@ body {
 
 .mic-icon::after {
   position: absolute;
-  top: calc(100% + 0.65rem);
+  top: calc(100% + 0.6rem);
   left: 50%;
-  width: 1.5rem;
+  width: 1.4rem;
   height: 0.55rem;
   transform: translateX(-50%);
   background: linear-gradient(currentColor, currentColor) center top / 3px 100% no-repeat;
@@ -133,93 +190,162 @@ body {
   content: "";
 }
 
-.speaking-prompt {
-  margin: 1.5rem 0 0.25rem;
-  font-size: 1.35rem;
-  font-weight: 700;
+.processing-indicator {
+  border: 1px solid var(--line);
+  background: #fff;
 }
 
-.spoken-language,
+.processing-indicator::before {
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 3px solid var(--line);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: turn 0.85s linear infinite;
+  content: "";
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .processing-indicator::before {
+    animation: none;
+  }
+}
+
+.capture-title {
+  margin: 1.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
 .recording-status {
-  margin: 0;
-  color: var(--blue);
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+  color: var(--stop);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.recording-status::before {
+  width: 0.45rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.recording-error {
+  margin: 0.75rem 0 0;
+  color: var(--stop);
+}
+
+.error-panel .capture-title {
+  margin: 0 0 1rem;
+}
+
+.result-area {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .translation-result {
-  box-sizing: border-box;
-  width: min(100%, 24rem);
-  padding: clamp(1rem, 5vw, 1.5rem);
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: var(--blue);
-  color: #fff;
-  text-align: left;
+  background: #f5f8fe;
 }
 
-.translation-result h2 {
-  margin: 0 0 0.75rem;
+.translation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.translation-header h2 {
+  margin: 0;
   font-size: 1rem;
 }
 
-.translation-result p {
+.translated-text {
   margin: 0;
-  font-size: clamp(1.5rem, 6vw, 2rem);
-  font-weight: 700;
+  font-size: clamp(1.125rem, 4.6vw, 1.25rem);
+  line-height: 1.55;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .reply-button,
 .listen-button,
 .retry-button {
-  width: min(100%, 24rem);
-  min-height: 3rem;
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  border: 0;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--blue);
   border-radius: 0.75rem;
-  background: var(--ink);
+  background: var(--blue);
   color: #fff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.mic-button:disabled {
-  cursor: wait;
-  opacity: 0.75;
+.reply-button,
+.retry-button {
+  min-height: 3rem;
 }
 
-.recording-error {
-  margin: 0.5rem 0;
-  color: #9d1926;
+.listen-button {
+  border-color: var(--control-line);
+  background: #fff;
+  color: var(--blue);
+  font-size: 0.875rem;
 }
 
 .original-recording {
-  width: min(100%, 24rem);
-  margin-top: 1rem;
-  text-align: left;
+  min-width: 0;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
 }
 
-.original-recording p {
-  margin: 0 0 0.25rem;
-  font-weight: 700;
+.original-recording summary {
+  min-height: 2.75rem;
+  padding: 0.75rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .original-recording audio {
   display: block;
   width: 100%;
+  margin-bottom: 0.75rem;
 }
 
-.upload-receipt {
-  margin: 0 0 0.75rem;
-  color: var(--blue);
-  font-weight: 700;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.result-area {
-  padding-top: 1.5rem;
-}
-
-.listen-button {
-  background: var(--blue);
+@media (min-width: 36rem) {
+  .ready-screen {
+    min-height: 0;
+    margin: clamp(1.5rem, 7vh, 3.5rem) auto;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    box-shadow: 0 1.25rem 4rem #1b325518;
+  }
 }
