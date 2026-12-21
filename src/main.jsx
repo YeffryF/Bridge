@@ -186,48 +186,50 @@ function App() {
     if (recorder?.state === 'recording') recorder.stop();
   }
 
+  const statusMessage = {
+    ready: startingRecording ? 'Activando micrófono…' : '',
+    recording: 'Grabando…',
+    processing: 'Traduciendo…',
+    result: 'Traducción lista.',
+  }[screen] ?? '';
+  const resultLanguage = translationResult?.language === 'es' ? 'español' : 'inglés';
+
   return (
     <main className="ready-screen">
-      <h1 className="wordmark">Bridge</h1>
+      <h1 className="wordmark">
+        <span className="brand-mark" aria-hidden="true" />
+        Bridge
+      </h1>
 
       <div className="language-options" role="group" aria-labelledby="spoken-language-label">
-        <p className="language-label" id="spoken-language-label">Idioma de quien habla</p>
-        <button
-          type="button"
-          aria-pressed={spokenLanguage === 'en'}
-          disabled={screen !== 'ready' || startingRecording}
-          onClick={() => setSpokenLanguage('en')}
-        >
-          Habla inglés
-        </button>
-        <button
-          type="button"
-          aria-pressed={spokenLanguage === 'es'}
-          disabled={screen !== 'ready' || startingRecording}
-          onClick={() => setSpokenLanguage('es')}
-        >
-          Habla español
-        </button>
+        <p className="language-label" id="spoken-language-label">Dirección de la traducción</p>
+        <div className="language-choices">
+          <button
+            type="button"
+            aria-label="De inglés a español"
+            aria-pressed={spokenLanguage === 'en'}
+            disabled={screen !== 'ready' || startingRecording}
+            onClick={() => setSpokenLanguage('en')}
+          >
+            Inglés <span aria-hidden="true">→</span> Español
+          </button>
+          <button
+            type="button"
+            aria-label="De español a inglés"
+            aria-pressed={spokenLanguage === 'es'}
+            disabled={screen !== 'ready' || startingRecording}
+            onClick={() => setSpokenLanguage('es')}
+          >
+            Español <span aria-hidden="true">→</span> Inglés
+          </button>
+        </div>
       </div>
 
-      <div className={screen === 'result' ? 'speaking-area result-area' : 'speaking-area'}>
-        {screen === 'recording' && (
-          <>
-            <button
-              className="mic-button stop-button"
-              type="button"
-              aria-label="Detener grabación"
-              onClick={stopRecording}
-            >
-              <span className="stop-icon" aria-hidden="true" />
-            </button>
-            <p className="speaking-prompt">Toca para detener</p>
-            <p className="recording-status" role="status">Grabando…</p>
-          </>
-        )}
+      <p className="visually-hidden" role="status">{statusMessage}</p>
 
+      <div className="speaking-area">
         {screen === 'ready' && (
-          <>
+          <div className="capture-panel">
             <button
               className="mic-button"
               type="button"
@@ -237,23 +239,36 @@ function App() {
             >
               <span className="mic-icon" aria-hidden="true" />
             </button>
-            <p className="speaking-prompt" role="status">
-              {startingRecording ? 'Activando micrófono…' : 'Toca para hablar'}
-            </p>
+            <p className="capture-title">{statusMessage || 'Toca para hablar'}</p>
             {recordingError && <p className="recording-error" role="alert">{recordingError}</p>}
-            <p className="spoken-language" aria-live="polite">
-              {spokenLanguage === 'en' ? 'En inglés' : 'En español'}
-            </p>
-          </>
+          </div>
+        )}
+
+        {screen === 'recording' && (
+          <div className="capture-panel">
+            <button
+              className="mic-button stop-button"
+              type="button"
+              aria-label="Detener grabación"
+              onClick={stopRecording}
+            >
+              <span className="stop-icon" aria-hidden="true" />
+            </button>
+            <p className="capture-title">Detener</p>
+            <p className="recording-status">{statusMessage}</p>
+          </div>
         )}
 
         {screen === 'processing' && (
-          <p className="speaking-prompt" role="status">Enviando audio…</p>
+          <div className="capture-panel">
+            <div className="processing-indicator" aria-hidden="true" />
+            <p className="capture-title">{statusMessage}</p>
+          </div>
         )}
 
         {screen === 'error' && (
-          <>
-            <p className="speaking-prompt" role="alert">No se pudo enviar el audio.</p>
+          <div className="capture-panel error-panel">
+            <p className="capture-title" role="alert">No se pudo traducir el audio.</p>
             <button
               type="button"
               className="retry-button"
@@ -261,31 +276,27 @@ function App() {
             >
               Intentar de nuevo
             </button>
-          </>
+          </div>
         )}
 
         {screen === 'result' && translationResult && (
-          <>
-            <p className="upload-receipt" role="status">Audio recibido</p>
-            <section className="translation-result" aria-labelledby="result-language" aria-live="polite">
-              <h2 id="result-language">
-                {translationResult.language === 'es' ? 'En español' : 'En inglés'}
-              </h2>
-              <p lang={translationResult.language}>{translationResult.text}</p>
+          <div className="result-area">
+            <section className="translation-result" aria-labelledby="result-language">
+              <div className="translation-header">
+                <h2 id="result-language">Traducción al {resultLanguage}</h2>
+                {canPlayTranslation && (
+                  <button
+                    type="button"
+                    className="listen-button"
+                    aria-label="Escuchar traducción"
+                    onClick={() => speakTranslation(translationResult)}
+                  >
+                    Escuchar
+                  </button>
+                )}
+              </div>
+              <p className="translated-text" lang={translationResult.language}>{translationResult.text}</p>
             </section>
-            {canPlayTranslation && (
-              <button
-                type="button"
-                className="listen-button"
-                onClick={() => speakTranslation(translationResult)}
-              >
-                Escuchar traducción
-              </button>
-            )}
-            <div className="original-recording">
-              <p id="original-recording-label">Grabación original</p>
-              <audio ref={playbackRef} controls aria-labelledby="original-recording-label" />
-            </div>
             <button
               type="button"
               className="reply-button"
@@ -296,9 +307,18 @@ function App() {
                 setScreen('ready');
               }}
             >
-              Responder
+              Responder en {resultLanguage}
             </button>
-          </>
+            <details
+              className="original-recording"
+              onToggle={event => {
+                if (!event.currentTarget.open) playbackRef.current?.pause();
+              }}
+            >
+              <summary>Grabación original</summary>
+              <audio ref={playbackRef} controls aria-label="Grabación original" />
+            </details>
+          </div>
         )}
       </div>
     </main>
